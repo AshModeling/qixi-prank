@@ -37,6 +37,14 @@
       font-size: 14px; opacity: 0; transition: opacity .3s; z-index: 999;
     }
     #toast.show { opacity: 1; }
+    .confetti {
+      position: fixed; top: -20px; width: 10px; height: 16px;
+      z-index: 9998; pointer-events: none;
+      animation: confetti-fall linear forwards;
+    }
+    @keyframes confetti-fall {
+      to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
   </style>
 </head>
 <body class="bg-official">
@@ -71,6 +79,7 @@
       <button class="btn btn--official" id="saveBtn">💾 保存证书图片</button>
       <button class="btn btn--gold" id="copyBtn">🔗 复制链接</button>
       <a class="btn btn--tuwei" href="index.html">我也要测 →</a>
+      <button class="btn btn--official" id="replayBtn">🔁 重新认证</button>
     </div>
     <p class="muted text-center mt-1">长按上方证书也可截图保存；把链接发给你的单身朋友，看看他们能拿几级～</p>
 
@@ -171,6 +180,26 @@
       });
 
       setTimeout(function () { SFX.play('fanfare'); }, 400);
+
+      // 撒花
+      (function confetti() {
+        var colors = ['#ff2020', '#ffd700', '#39ff14', '#00e5ff', '#ff2dcc', '#b000ff'];
+        for (var i = 0; i < 70; i++) {
+          var c = document.createElement('div');
+          c.className = 'confetti';
+          c.style.left = Math.random() * 100 + 'vw';
+          c.style.background = Theme.pick(colors);
+          c.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+          c.style.animationDelay = (Math.random() * 1.5) + 's';
+          document.body.appendChild(c);
+          (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 6000); })(c);
+        }
+      })();
+
+      document.getElementById('replayBtn').addEventListener('click', function () {
+        Store.reset();
+        location.href = 'index.html';
+      });
     })();
   </script>
 </body>

@@ -102,6 +102,20 @@
             { t: '真诚、善良、穷；理由：没有', react: '理由很充分，就是没有。', face: '😒', s: 6, sfx: 'squeak' },
             { t: '会呼吸；理由：想有人一起呼吸', react: '会呼吸也算？那你和空气谈吧。', face: '🤨', s: 8, sfx: 'boing' },
             { t: '人傻钱多；理由：缺个人花', react: '这理由我给满分，就是蠢了点。', face: '😏', s: 10, sfx: 'ding' }
+          ] },
+        { q: '面试官：你的微信里有多少个「聊着聊着就不见了」的人？',
+          opts: [
+            { t: '数不清', react: '人际关系处成了失踪人口，真有你的。', face: '😒', s: 7, sfx: 'squeak' },
+            { t: '一个都没有，因为根本没人跟我聊', react: '惨到连失踪人口都没有。', face: '😑', s: 9, sfx: 'boing' },
+            { t: '都在，只是她们不回我', react: '单方面好友，很经典。', face: '🤨', s: 8, sfx: 'squeak' },
+            { t: '关你啥事', react: '态度很差，但诚实。', face: '😤', s: 3, sfx: 'buzzer' }
+          ] },
+        { q: '面试官：如果给你分配一个对象，你会怎么相处？',
+          opts: [
+            { t: '供着，天天上香', react: '你这是找了个对象还是请了尊佛。', face: '😑', s: 6, sfx: 'boing' },
+            { t: '天天早安晚安嘘寒问暖', react: '标准舔狗配置，没新意。', face: '😒', s: 8, sfx: 'squeak' },
+            { t: '先确认一下性别', react: '……需求很实际。', face: '🤯', s: 10, sfx: 'ding' },
+            { t: '没想过，因为不可能发生', react: '自我认知很清醒，加分。', face: '😏', s: 5, sfx: 'squeak' }
           ] }
       ];
       var idx = 0, score = 0;
@@ -152,13 +166,14 @@
       });
 
       function finish() {
-        Store.set({ interviewScore: score });
+        var interviewScore = Math.round(score / (QS.length * 10) * 30);
+        Store.set({ interviewScore: interviewScore });
         qBox.classList.add('hidden');
         var r = document.getElementById('result');
         r.classList.remove('hidden');
         var text;
-        if (score >= 25) text = '面试官摔门而出：「' + name + '，你这种人单着是对社会的保护，继续单着吧。」';
-        else if (score >= 15) text = '面试官深吸一口气：「' + name + '，我从业 30 年，第一次见这么难带的。」';
+        if (interviewScore >= 25) text = '面试官摔门而出：「' + name + '，你这种人单着是对社会的保护，继续单着吧。」';
+        else if (interviewScore >= 15) text = '面试官深吸一口气：「' + name + '，我从业 30 年，第一次见这么难带的。」';
         else text = '面试官表示很失望：「' + name + '，你连搞笑都不合格，单身是注定的。」';
         document.getElementById('finalFace').textContent = '💢';
         document.getElementById('finalText').textContent = text;

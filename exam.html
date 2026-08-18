@@ -17,6 +17,7 @@
     .q .opt:hover { border-color: var(--gold); background: #fffbe8; }
     .q .opt.sel { border-color: var(--red); background: #fdeaea; }
     .score-big { font-size: 52px; font-weight: 700; color: var(--red); font-family: var(--f-serif); }
+    .answered-hint { text-align: center; font-size: 14px; color: #888; margin-top: 10px; }
   </style>
 </head>
 <body class="bg-official">
@@ -31,7 +32,7 @@
   </div>
   <header class="red-banner" style="padding:16px;">
     <h1 style="font-size:26px;">脱单资格笔试 · 恋爱学</h1>
-    <div class="sub">本卷共 10 题，满分 40 分，请独立作答、诚信考试</div>
+    <div class="sub">本卷共 18 题，满分 40 分，请独立作答、诚信考试</div>
   </header>
 
   <div class="wrap">
@@ -47,6 +48,7 @@
 
     <div class="card hidden" id="quiz">
       <div id="questions"></div>
+      <div class="answered-hint" id="hint">已答 0 / 18</div>
       <div class="text-center mt-2">
         <button class="btn btn--official btn--big" id="submitBtn">交卷 →</button>
       </div>
@@ -60,7 +62,7 @@
       <div id="stampWrap" class="mt-2"></div>
     </div>
 
-    <div class="footer-note">全国单身人才认证中心 · 笔试环节（2/9）</div>
+    <div class="footer-note">全国单身人才认证中心 · 笔试环节（3/9）</div>
   </div>
 
   <script src="js/audio.js"></script>
@@ -69,85 +71,150 @@
   <script>
     (function () {
       var QS = [
-        { q: '1. 对象深夜发来「睡了没」，最佳回复是？',
+        { q: '对象深夜发来「睡了没」，最佳回复是？',
           opts: [
             { t: '睡了', s: 0 },
             { t: '正准备睡，怎么了？', s: 2 },
             { t: '还没，在等你消息（其实是刚打完游戏）', s: 4 },
             { t: '大半夜的你不睡觉吗', s: 0 }
           ] },
-        { q: '2. 约会时对方说「随便吃什么」，你该？',
+        { q: '约会时对方说「随便吃什么」，你该？',
           opts: [
             { t: '那吃黄焖鸡', s: 0 },
             { t: '提三个选项让对方选', s: 2 },
             { t: '立刻说出对方最爱的那家，并已订好位', s: 4 },
             { t: '反问「你到底想吃什么」', s: 0 }
           ] },
-        { q: '3. 对方问「刚才路过那个小姐姐好看吗？」',
+        { q: '对方问「刚才路过那个小姐姐好看吗？」',
           opts: [
             { t: '没注意', s: 1 },
             { t: '好看', s: 0 },
             { t: '我刚才眼里只有你，没看见别人', s: 4 },
             { t: '哪个？指给我看', s: 0 }
           ] },
-        { q: '4. 答不上来「纪念日是哪天」，应该？',
+        { q: '答不上来「纪念日是哪天」，应该？',
           opts: [
             { t: '说实话忘了', s: 0 },
             { t: '装死', s: 0 },
             { t: '掏手机备忘录：「我怎么会忘，是今天下午对吧」', s: 4 },
             { t: '反问「我们有过纪念日吗」', s: 0 }
           ] },
-        { q: '5. 对方生气说「我没事」，真实意思是？',
+        { q: '对方生气说「我没事」，真实意思是？',
           opts: [
             { t: '没事', s: 0 },
             { t: '有事，但需要你哄', s: 4 },
             { t: '快道歉', s: 3 },
             { t: '想一个人静静', s: 1 }
           ] },
-        { q: '6. 微信收到「在吗？」，最浪漫的回复？',
+        { q: '微信收到「在吗？」，最浪漫的回复？',
           opts: [
             { t: '不在', s: 0 },
             { t: '在', s: 1 },
             { t: '在，而且满脑子都是你', s: 4 },
             { t: '有屁快放', s: 0 }
           ] },
-        { q: '7. 约会看电影，选什么片最安全？',
+        { q: '约会看电影，选什么片最安全？',
           opts: [
             { t: '恐怖片（想趁机拉手）', s: 2 },
             { t: '爱情喜剧', s: 4 },
             { t: '随便，听你的', s: 1 },
             { t: '纪录片《母猪产后护理》', s: 0 }
           ] },
-        { q: '8. 对方说「我好累」，正确回应？',
+        { q: '对方说「我好累」，正确回应？',
           opts: [
             { t: '我也累', s: 0 },
             { t: '多喝热水', s: 0 },
             { t: '累就早点休息，我给你点了外卖', s: 4 },
             { t: '谁不累啊', s: 0 }
           ] },
-        { q: '9. 第一次见家长，对方爸爸问「月薪多少？」',
+        { q: '第一次见家长，对方爸爸问「月薪多少？」',
           opts: [
             { t: '够花', s: 1 },
             { t: '现在不高，但正在努力', s: 3 },
             { t: '叔叔，谈钱伤感情', s: 0 },
             { t: '月薪 3 万，不过都是给对象花的', s: 4 }
           ] },
-        { q: '10. 七夕节，最有诚意的安排是？',
+        { q: '七夕节，最有诚意的安排是？',
           opts: [
             { t: '发 520 红包', s: 2 },
             { t: '请吃大餐', s: 2 },
             { t: '转账 1314 + 送花 + 「你是我唯一的七夕」', s: 4 },
             { t: '加班', s: 0 }
+          ] },
+        { q: '对方发来「我昨天梦到你了」，正确接话？',
+          opts: [
+            { t: '然后呢', s: 1 },
+            { t: '梦到我干啥了', s: 2 },
+            { t: '那我今晚让你梦到更多', s: 4 },
+            { t: '我昨晚梦到周杰伦了', s: 0 }
+          ] },
+        { q: '逛街时对方看中一件衣服但说「太贵了」，你该？',
+          opts: [
+            { t: '那算了', s: 0 },
+            { t: '确实贵，再逛逛别的', s: 1 },
+            { t: '你喜欢就买，我付', s: 4 },
+            { t: '先记下来，发工资给你买', s: 3 }
+          ] },
+        { q: '对方问「你觉得我性格怎么样？」',
+          opts: [
+            { t: '挺好的', s: 1 },
+            { t: '独一无二，无可替代', s: 4 },
+            { t: '一般', s: 0 },
+            { t: '有点暴躁', s: 0 }
+          ] },
+        { q: '七夕你加班到很晚，对象没生气，说明？',
+          opts: [
+            { t: 'TA 很懂事', s: 2 },
+            { t: 'TA 根本不在乎你', s: 0 },
+            { t: '暴风雨前的宁静', s: 4 },
+            { t: 'TA 也加班', s: 1 }
+          ] },
+        { q: '对方说「我想吃你做的饭」，但你不会做饭，你？',
+          opts: [
+            { t: '点外卖说是自己做的', s: 3 },
+            { t: '老实说不会', s: 1 },
+            { t: '现学现做，黑暗料理也上', s: 4 },
+            { t: '带 TA 下馆子', s: 2 }
+          ] },
+        { q: '收到对方发来的「🙂」，真实含义？',
+          opts: [
+            { t: '微笑', s: 0 },
+            { t: '生气中，快哄', s: 4 },
+            { t: '无语', s: 3 },
+            { t: '礼貌性回应', s: 1 }
+          ] },
+        { q: '约会结束送对方回家，到家后该？',
+          opts: [
+            { t: '转身就走', s: 0 },
+            { t: '发消息报平安', s: 3 },
+            { t: '目送进门，再发「到家了吗」', s: 4 },
+            { t: '在楼下蹲一整晚', s: 0 }
+          ] },
+        { q: '对方问「你手机里怎么有别的异性的自拍？」',
+          opts: [
+            { t: '那是明星', s: 0 },
+            { t: '那是你以前的照片', s: 0 },
+            { t: '删除 + 证明清白 + 哄', s: 4 },
+            { t: '反问「你怎么偷看我手机」', s: 0 }
           ] }
       ];
 
       var answers = {};
       var qBox = document.getElementById('questions');
+      var hint = document.getElementById('hint');
+
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
 
       function render() {
         var html = '';
         QS.forEach(function (item, qi) {
-          html += '<div class="q"><div class="qt">' + item.q + '</div>';
+          html += '<div class="q"><div class="qt">' + (qi + 1) + '. ' + item.q + '</div>';
           item.opts.forEach(function (o, oi) {
             var sel = answers[qi] === oi ? ' sel' : '';
             html += '<button class="opt' + sel + '" data-q="' + qi + '" data-o="' + oi + '">' +
@@ -156,6 +223,7 @@
           html += '</div>';
         });
         qBox.innerHTML = html;
+        hint.textContent = '已答 ' + Object.keys(answers).length + ' / ' + QS.length;
       }
 
       qBox.addEventListener('click', function (e) {
@@ -170,6 +238,7 @@
 
       document.getElementById('startBtn').addEventListener('click', function () {
         SFX.play('pop');
+        shuffle(QS);
         document.getElementById('intro').classList.add('hidden');
         document.getElementById('quiz').classList.remove('hidden');
         render();
@@ -184,18 +253,19 @@
         }
         var raw = 0;
         QS.forEach(function (item, qi) { raw += item.opts[answers[qi]].s; });
-        Store.set({ examScore: raw });
+        var examScore = Math.round(raw / (QS.length * 4) * 40);
+        Store.set({ examScore: examScore });
 
         var verdict;
-        if (raw <= 8) verdict = '恋爱学学位：幼儿园肄业。建议回炉重造，从「多喝热水」开始改起。';
-        else if (raw <= 16) verdict = '恋爱学学位：小学毕业。段位：钢铁直男，纯度高得能炼钢。';
-        else if (raw <= 24) verdict = '恋爱学学位：初中水平。偶尔会说人话，但不多。';
-        else if (raw <= 32) verdict = '恋爱学学位：本科。可惜本科也单身，纯属太优秀。';
+        if (examScore <= 8) verdict = '恋爱学学位：幼儿园肄业。建议回炉重造，从「多喝热水」开始改起。';
+        else if (examScore <= 16) verdict = '恋爱学学位：小学毕业。段位：钢铁直男，纯度高得能炼钢。';
+        else if (examScore <= 24) verdict = '恋爱学学位：初中水平。偶尔会说人话，但不多。';
+        else if (examScore <= 32) verdict = '恋爱学学位：本科。可惜本科也单身，纯属太优秀。';
         else verdict = '恋爱学学位：博士。满级求生欲，难怪还单着——过于优秀。';
 
         document.getElementById('quiz').classList.add('hidden');
         document.getElementById('result').classList.remove('hidden');
-        document.getElementById('scoreNum').textContent = raw;
+        document.getElementById('scoreNum').textContent = examScore;
         document.getElementById('verdict').textContent = verdict;
         SFX.play('stamp');
         var sw = document.getElementById('stampWrap');
