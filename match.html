@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>桃花匹配 · 灵魂伴侣 — 全国单身人才认证中心</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    .heart-radar {
+      width: 180px; height: 180px; margin: 0 auto; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .heart-radar .ring { position: absolute; border: 2px solid var(--tu-pink); border-radius: 50%; }
+    .hr1 { width: 180px; height: 180px; animation: pulse 1.6s ease infinite; }
+    .hr2 { width: 120px; height: 120px; animation: pulse 1.6s ease .3s infinite; }
+    .hr3 { width: 64px; height: 64px; animation: pulse 1.6s ease .6s infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(.9); opacity: .9; } 50% { transform: scale(1.15); opacity: .4; } }
+    .big-emoji { font-size: 110px; line-height: 1; }
+    .loading-text { min-height: 30px; color: var(--tu-gold); font-weight: 700; font-size: 16px; }
+    .bar { height: 16px; background: rgba(0,0,0,.4); border-radius: 99px; overflow: hidden; border: 2px solid var(--tu-pink); }
+    .bar .fill { height: 100%; width: 0; background: linear-gradient(90deg, #ff2dcc, #ff2020, #ffd700); transition: width .2s linear; }
+  </style>
+</head>
+<body class="bg-tuwei">
+  <div class="progress-bar">
+    <span class="tag">第 6 / 9 关</span>
+    <div class="progress-track"><div class="progress-fill" style="width:67%"></div></div>
+    <span class="pct">67%</span>
+  </div>
+
+  <div class="wrap">
+    <div class="text-center" style="color:#fff;padding:10px 0;">
+      <div class="rainbow-text" style="font-size:28px;font-weight:700;font-family:var(--f-serif);">AI 桃花匹配系统</div>
+      <div class="muted" style="color:#cbb6e6;">本系统采用「量子纠缠 + 玄学」双引擎，匹配成功率高达 0.0001%</div>
+    </div>
+
+    <div class="card text-center" id="startCard">
+      <div class="heart-radar"><div class="ring hr1"></div><div class="ring hr2"></div><div class="ring hr3"></div><span style="font-size:60px;">💘</span></div>
+      <p style="color:#333;margin-top:12px;">即将为您匹配<b>灵魂伴侣</b>，请保持心跳。</p>
+      <button class="btn btn--tuwei btn--big mt-1" id="startBtn">开始匹配 →</button>
+    </div>
+
+    <div class="card hidden text-center" id="matchCard">
+      <div class="heart-radar"><div class="ring hr1"></div><div class="ring hr2"></div><div class="ring hr3"></div><span style="font-size:60px;">💘</span></div>
+      <div class="loading-text mt-2" id="loading">正在连接月老服务器...</div>
+      <div class="bar mt-2"><div class="fill" id="fill"></div></div>
+    </div>
+
+    <div class="card hidden text-center" id="resultCard">
+      <div class="big-emoji bounce-in" id="resultEmoji">🐶</div>
+      <h2 class="rainbow-text mt-1" id="resultTitle">匹配成功！</h2>
+      <p id="resultText" style="font-size:18px;color:#333;margin-top:10px;font-family:var(--f-serif);white-space:pre-line;"></p>
+      <button class="btn btn--tuwei btn--big mt-2" id="nextBtn">继续加试 →</button>
+    </div>
+
+    <div class="footer-note" style="color:#8a5a9a;">全国单身人才认证中心 · 匹配环节（5/9）</div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      var name = Store.get().name || '某单身人士';
+      var TEXTS = [
+        '正在连接月老服务器...',
+        '正在扫描 130,000 名单身人才库...',
+        '正在匹配三观、星座、血型、支付宝余额...',
+        '正在筛选身高 180+ 的对象（您要求太高，已跳过）...',
+        '正在测算八字合婚、星座速配...',
+        '月老已读不回，正在重试...',
+        '正在寻找与你灵魂契合的唯一伴侣...'
+      ];
+
+      var RESULTS = [
+        { emoji: '🐶', title: '匹配成功！', text: name + '，你的灵魂伴侣是——一条狗（品种：单身贵族犬）。\n它也很挑，可能看不上你。' },
+        { emoji: '🪞', title: '匹配到你自己', text: name + '，全网找遍，唯一与你灵魂契合的人是——你自己。\n从今天起，跟自己谈恋爱吧。' },
+        { emoji: '📵', title: '对方已注销账号', text: '你匹配到的灵魂伴侣刚刚注销了账号。\n原因：看到了你的资料。' }
+      ];
+
+      document.getElementById('startBtn').addEventListener('click', function () {
+        SFX.play('pop');
+        document.getElementById('startCard').classList.add('hidden');
+        document.getElementById('matchCard').classList.remove('hidden');
+        run();
+      });
+
+      function run() {
+        var fill = document.getElementById('fill');
+        var loading = document.getElementById('loading');
+        var p = 0, ti = 0;
+        loading.textContent = TEXTS[0];
+        var timer = setInterval(function () {
+          p += 4;
+          if (p >= 100) {
+            clearInterval(timer);
+            fill.style.width = '100%';
+            setTimeout(showResult, 700);
+            return;
+          }
+          fill.style.width = p + '%';
+          var want = Math.floor((p / 100) * TEXTS.length);
+          if (want !== ti && want < TEXTS.length) { ti = want; loading.textContent = TEXTS[ti]; SFX.play('ding'); }
+        }, 180);
+      }
+
+      function showResult() {
+        document.getElementById('matchCard').classList.add('hidden');
+        var r = document.getElementById('resultCard');
+        r.classList.remove('hidden');
+        var res = Theme.pick(RESULTS);
+        document.getElementById('resultEmoji').textContent = res.emoji;
+        document.getElementById('resultTitle').textContent = res.title;
+        document.getElementById('resultText').textContent = res.text;
+        SFX.play('womp');
+      }
+
+      document.getElementById('nextBtn').addEventListener('click', function () {
+        SFX.play('pop');
+        location.href = 'gauntlet.html';
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>体检 · 单身基因检测 — 全国单身人才认证中心</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    .radar {
+      width: 200px; height: 200px; margin: 0 auto; position: relative;
+      border-radius: 50%; overflow: hidden;
+      border: 4px solid var(--tu-green);
+      background: radial-gradient(circle, #06331a 0%, #021a0c 70%);
+      box-shadow: 0 0 30px rgba(57, 255, 20, .5);
+    }
+    .radar .sweep {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(57,255,20,.7), transparent 30%);
+      animation: spin 2.2s linear infinite;
+    }
+    .radar .ring { position: absolute; border: 1px solid rgba(57,255,20,.4); border-radius: 50%; }
+    .radar .r1 { inset: 25%; } .radar .r2 { inset: 50%; }
+    .radar .person {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 76px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .big-progress { height: 22px; background: #0d2b1a; border-radius: 99px; overflow: hidden; border: 2px solid var(--tu-green); }
+    .big-progress .fill {
+      height: 100%; width: 0;
+      background: linear-gradient(90deg, #39ff14, #ffd700, #ff2020);
+      transition: width .15s linear;
+    }
+    .item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(0,0,0,.35); border: 2px solid var(--tu-purple);
+      border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; color: #fff;
+      font-size: 15px;
+    }
+    .item .val { color: var(--tu-gold); font-weight: 700; }
+    .ecg { width: 100%; height: 60px; }
+    .ecg path {
+      fill: none; stroke: var(--tu-green); stroke-width: 2.5;
+      stroke-dasharray: 1000; stroke-dashoffset: 1000;
+      animation: draw 3s linear infinite;
+    }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+  </style>
+</head>
+<body class="bg-tuwei">
+  <div class="progress-bar">
+    <span class="tag">第 5 / 9 关</span>
+    <div class="progress-track"><div class="progress-fill" style="width:56%"></div></div>
+    <span class="pct">56%</span>
+  </div>
+
+  <div class="wrap">
+    <div class="text-center" style="color:#fff;padding:10px 0;">
+      <div class="rainbow-text" style="font-size:28px;font-weight:700;font-family:var(--f-serif);">单身基因体检中心</div>
+      <div class="marquee mt-1"><span style="color:#ffd700;">⚠️ 本仪器由本中心自主研发，检测结果仅供娱乐，请勿当真（当真你就输了）……</span></div>
+    </div>
+
+    <!-- 开始 -->
+    <div class="card text-center" id="startCard">
+      <h2 class="rainbow-text">基因检测</h2>
+      <p style="color:#333;">我们将扫描您的<b>单身基因</b>，判断您单身是「天意」还是「人为」。</p>
+      <div style="font-size:64px;" class="mt-1">🧬</div>
+      <button class="btn btn--tuwei btn--big mt-2" id="startBtn">开始扫描 →</button>
+    </div>
+
+    <!-- 扫描中 -->
+    <div class="card hidden" id="scanCard">
+      <div class="radar">
+        <div class="sweep"></div>
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="person">🧍</div>
+      </div>
+      <div class="mt-2">
+        <div class="big-progress"><div class="fill" id="fill"></div></div>
+        <div class="text-center mt-1" id="pctLabel" style="color:#ffd700;font-weight:700;font-size:20px;">0%</div>
+      </div>
+      <svg class="ecg mt-1" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,30 L40,30 L48,30 L54,10 L60,50 L66,30 L74,30 L82,30 L88,8 L94,52 L100,30 L150,30 L156,30 L162,12 L168,48 L174,30 L200,30 L206,30 L212,10 L218,50 L224,30 L260,30 L300,30"/>
+      </svg>
+      <div id="items" class="mt-1"></div>
+    </div>
+
+    <!-- 报告 -->
+    <div class="card hidden" id="reportCard">
+      <h2 class="rainbow-text text-center">检测报告</h2>
+      <div class="text-center" style="font-size:56px;">⚠️</div>
+      <p class="text-center" style="color:var(--tu-red);font-weight:700;font-size:18px;">检测到异常：单身基因浓度超标 999%</p>
+      <div id="reportItems" class="mt-2"></div>
+      <p id="summary" class="text-center mt-2" style="font-family:var(--f-serif);font-size:16px;color:#333;"></p>
+      <div class="text-center mt-2"><button class="btn btn--tuwei btn--big" id="nextBtn">去匹配缘分 →</button></div>
+    </div>
+
+    <div class="footer-note" style="color:#8a5a9a;">全国单身人才认证中心 · 体检环节（4/9）</div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      var _y = parseInt(Store.get().years, 10);
+      if (!isFinite(_y) || _y < 0) _y = 0;
+      var ITEMS = [
+        ['单身基因', '已激活 ' + _y + ' 年'],
+        ['恋爱脑', '未检测到（疑似天生缺失）'],
+        ['桃花运', '信号极弱，仅剩 0.1 格'],
+        ['情话能力', '已生锈，需 WD-40 润滑'],
+        ['心动频率', '0 次/年（异常平稳）'],
+        ['求生欲', '波动较大，见笔试成绩']
+      ];
+      var name = Store.get().name || '某单身人士';
+
+      document.getElementById('startBtn').addEventListener('click', function () {
+        SFX.play('stamp');
+        document.getElementById('startCard').classList.add('hidden');
+        document.getElementById('scanCard').classList.remove('hidden');
+        run();
+      });
+
+      function run() {
+        var fill = document.getElementById('fill');
+        var pct = document.getElementById('pctLabel');
+        var itemsBox = document.getElementById('items');
+        var p = 0, itemIdx = 0;
+        var timer = setInterval(function () {
+          p += (p < 60) ? 5 : (p < 99 ? 1 : 0);
+          if (p >= 99) {
+            clearInterval(timer);
+            p = 99;
+            fill.style.width = p + '%';
+            pct.textContent = p + '%';
+            SFX.play('buzzer');
+            pct.textContent = '99% · 卡住了…';
+            setTimeout(abnormal, 1800);
+            return;
+          }
+          fill.style.width = p + '%';
+          pct.textContent = p + '%';
+          if (itemIdx < ITEMS.length && p >= (itemIdx + 1) * 16) {
+            addItem(ITEMS[itemIdx], itemsBox);
+            itemIdx++;
+          }
+        }, 200);
+      }
+
+      function addItem(arr, box) {
+        var d = document.createElement('div');
+        d.className = 'item bounce-in';
+        d.innerHTML = '<span>' + arr[0] + '</span><span class="val">' + arr[1] + '</span>';
+        box.appendChild(d);
+        SFX.play('ding');
+      }
+
+      function abnormal() {
+        var r = document.getElementById('reportCard');
+        document.getElementById('scanCard').classList.add('hidden');
+        r.classList.remove('hidden');
+        var ri = document.getElementById('reportItems');
+        ITEMS.forEach(function (a) { addItem(a, ri); });
+        document.getElementById('summary').textContent =
+          '结论：' + name + ' 的单身是「天意」，非人力所能挽回。建议安心接受，国家将按月发放狗粮补贴。';
+        SFX.play('womp');
+      }
+
+      document.getElementById('nextBtn').addEventListener('click', function () {
+        SFX.play('pop');
+        location.href = 'match.html';
+      });
+    })();
+  </script>
+</body>
+</html>

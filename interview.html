@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 面试 · 综合考察 — 全国单身人才认证中心</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    .interviewer {
+      display: flex; align-items: center; gap: 16px;
+      background: #fff; border: 1px solid #e4d9bd; border-radius: 12px;
+      padding: 16px; box-shadow: var(--shadow);
+    }
+    .avatar {
+      width: 74px; height: 74px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #3f6fb5, #16305a);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px; flex-shrink: 0;
+      border: 3px solid var(--gold);
+      transition: transform .25s ease;
+    }
+    .avatar.angry { transform: rotate(12deg) scale(1.08); }
+    .bubble {
+      background: #f4fbf4; border: 2px solid #c9e2c9; border-radius: 10px;
+      padding: 12px 14px; font-size: 16px; color: #333; flex: 1;
+    }
+    .react { min-height: 40px; font-size: 15px; color: var(--red); font-weight: 700; margin-top: 8px; }
+    .opt {
+      display: block; width: 100%; text-align: left;
+      background: #fffbe8; border: 2px solid #ffd700; border-radius: 8px;
+      padding: 12px 14px; margin-bottom: 10px; font-size: 15px;
+      transition: all .12s ease; color: #333;
+    }
+    .opt:hover { background: #fff3b0; transform: translateX(4px); }
+    .opt:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  </style>
+</head>
+<body class="bg-official">
+  <div class="progress-bar">
+    <span class="tag">第 4 / 9 关</span>
+    <div class="progress-track"><div class="progress-fill" style="width:44%"></div></div>
+    <span class="pct">44%</span>
+  </div>
+
+  <header class="red-banner" style="padding:16px;">
+    <h1 style="font-size:26px;">AI 面试 · 综合考察</h1>
+    <div class="sub">本中心 AI 面试官「小爱」将对你进行深度灵魂拷问</div>
+  </header>
+
+  <div class="wrap">
+    <div class="card" style="border:3px solid var(--red);">
+      <div class="interviewer">
+        <div class="avatar" id="avatar">🤖</div>
+        <div>
+          <div style="font-weight:700;color:var(--navy);">AI 面试官 · 小爱</div>
+          <div class="muted">在线 · 已对你失去耐心 0 次</div>
+          <div class="bubble" id="bubble">你好，请坐。👆 点击我开始面试</div>
+        </div>
+      </div>
+      <div class="react" id="react"></div>
+    </div>
+
+    <div class="card hidden" id="quiz">
+      <h2 id="qtext" class="rainbow-text" style="font-size:20px;"></h2>
+      <div id="opts"></div>
+    </div>
+
+    <div class="card hidden text-center" id="result">
+      <h2>面试结束</h2>
+      <div style="font-size:44px;" id="finalFace">💢</div>
+      <p id="finalText" style="font-size:18px;color:var(--navy);margin-top:10px;font-family:var(--f-serif);"></p>
+      <div id="stampWrap" class="mt-2"></div>
+    </div>
+
+    <div class="footer-note">全国单身人才认证中心 · 面试环节（3/9）</div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      var name = Store.get().name || '某单身人士';
+      var QS = [
+        { q: '面试官：请用一句话介绍自己，重点说说你的恋爱经历。',
+          opts: [
+            { t: '母胎 solo，一张白纸', react: '白纸？我看是白痴吧。', face: '😑', s: 6, sfx: 'squeak' },
+            { t: '谈过几段，都无疾而终', react: '无疾而终？是别人被你吓跑了吧。', face: '😒', s: 8, sfx: 'squeak' },
+            { t: '恋爱经历=0，但我很能想', react: '白日做梦型选手，很有潜力。', face: '🤨', s: 10, sfx: 'boing' },
+            { t: '别问了，扎心', react: '就这心理素质还想脱单？', face: '😤', s: 4, sfx: 'buzzer' }
+          ] },
+        { q: '面试官：如果我和你的手机同时掉水里，你先救谁？',
+          opts: [
+            { t: '救你', react: '我不信。男人的嘴，骗人的鬼。', face: '😒', s: 7, sfx: 'squeak' },
+            { t: '救手机，你又不是我对象', react: '很好，诚实，但零分。', face: '😑', s: 3, sfx: 'buzzer' },
+            { t: '先拍照发朋友圈', react: '……你是来面试的还是来搞笑的。', face: '🤯', s: 10, sfx: 'boing' },
+            { t: '你俩都挺能扛的，我看情况', react: '渣得清新脱俗。', face: '😒', s: 8, sfx: 'squeak' }
+          ] },
+        { q: '面试官：请说出你的三个优点，和一个脱单的理由。',
+          opts: [
+            { t: '能吃、能睡、能熬夜；理由：快过节了', react: '这不是优点，这是猪的作息。', face: '😑', s: 5, sfx: 'boing' },
+            { t: '真诚、善良、穷；理由：没有', react: '理由很充分，就是没有。', face: '😒', s: 6, sfx: 'squeak' },
+            { t: '会呼吸；理由：想有人一起呼吸', react: '会呼吸也算？那你和空气谈吧。', face: '🤨', s: 8, sfx: 'boing' },
+            { t: '人傻钱多；理由：缺个人花', react: '这理由我给满分，就是蠢了点。', face: '😏', s: 10, sfx: 'ding' }
+          ] }
+      ];
+      var idx = 0, score = 0;
+      var avatar = document.getElementById('avatar');
+      var bubble = document.getElementById('bubble');
+      var react = document.getElementById('react');
+      var qBox = document.getElementById('quiz');
+      var qtext = document.getElementById('qtext');
+      var optsBox = document.getElementById('opts');
+
+      function showIntro() {
+        qBox.classList.remove('hidden');
+        nextQ();
+      }
+      function nextQ() {
+        if (idx >= QS.length) { finish(); return; }
+        var item = QS[idx];
+        qtext.textContent = item.q;
+        react.textContent = '';
+        var html = '';
+        item.opts.forEach(function (o, oi) {
+          html += '<button class="opt" data-o="' + oi + '">' + String.fromCharCode(65 + oi) + '. ' + o.t + '</button>';
+        });
+        optsBox.innerHTML = html;
+      }
+      optsBox.addEventListener('click', function (e) {
+        var btn = e.target.closest('.opt');
+        if (!btn || btn.disabled) return;
+        var item = QS[idx];
+        var o = item.opts[parseInt(btn.getAttribute('data-o'), 10)];
+        score += o.s;
+        avatar.textContent = o.face;
+        avatar.classList.add('angry');
+        bubble.textContent = o.react;
+        react.textContent = '「' + name + '」，' + o.react;
+        SFX.play(o.sfx);
+        document.querySelector('.interviewer').classList.add('shake');
+        setTimeout(function () {
+          document.querySelector('.interviewer').classList.remove('shake');
+          avatar.classList.remove('angry');
+        }, 450);
+        // 禁用本组选项
+        Array.prototype.forEach.call(optsBox.querySelectorAll('.opt'), function (b) { b.disabled = true; });
+        idx++;
+        setTimeout(function () {
+          if (idx >= QS.length) { finish(); } else { nextQ(); }
+        }, 1100);
+      });
+
+      function finish() {
+        Store.set({ interviewScore: score });
+        qBox.classList.add('hidden');
+        var r = document.getElementById('result');
+        r.classList.remove('hidden');
+        var text;
+        if (score >= 25) text = '面试官摔门而出：「' + name + '，你这种人单着是对社会的保护，继续单着吧。」';
+        else if (score >= 15) text = '面试官深吸一口气：「' + name + '，我从业 30 年，第一次见这么难带的。」';
+        else text = '面试官表示很失望：「' + name + '，你连搞笑都不合格，单身是注定的。」';
+        document.getElementById('finalFace').textContent = '💢';
+        document.getElementById('finalText').textContent = text;
+        SFX.play('womp');
+        var sw = document.getElementById('stampWrap');
+        var s = document.createElement('div');
+        s.className = 'stamp bounce-in';
+        s.style.fontSize = '24px';
+        s.textContent = '面试不合格';
+        sw.innerHTML = '';
+        sw.appendChild(s);
+        setTimeout(function () { location.href = 'scan.html'; }, 1800);
+      }
+
+      bubble.addEventListener('click', function () {
+        SFX.play('pop');
+        showIntro();
+      }, { once: true });
+    })();
+  </script>
+</body>
+</html>

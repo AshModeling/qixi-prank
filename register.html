@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>建档 · 个人信息登记 — 全国单身人才认证中心</title>
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body class="bg-official">
+  <div class="progress-bar">
+    <span class="tag">第 2 / 9 关</span>
+    <div class="progress-track"><div class="progress-fill" style="width:22%"></div></div>
+    <span class="pct">22%</span>
+  </div>
+
+  <div style="background:#0d2242;color:#c9d6ea;font-size:12px;padding:4px 14px;text-align:right;">
+    欢迎访问全国单身人才认证中心官网（试运行） · <a href="index.html" style="color:#ffd700;">首页</a> | <a href="#" style="color:#c9d6ea;">认证指南</a>
+  </div>
+  <header class="red-banner" style="padding:16px;">
+    <h1 style="font-size:26px;">脱单资格认证 · 在线建档</h1>
+    <div class="sub">请如实填写以下信息，档案将用于后续认证与证书印制</div>
+  </header>
+
+  <div class="wrap">
+    <div class="card card--official">
+      <h2>个人信息登记表</h2>
+      <form id="regForm">
+        <div class="field">
+          <label for="name">姓名（将印在您的证书上）</label>
+          <input type="text" id="name" maxlength="12" placeholder="请输入真实姓名" required>
+        </div>
+        <div class="field">
+          <label for="gender">性别</label>
+          <select id="gender">
+            <option value="男">男</option>
+            <option value="女">女</option>
+            <option value="保密">保密</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="years">单身年限（年）</label>
+          <input type="number" id="years" min="0" max="100" value="0" required>
+        </div>
+        <div class="field">
+          <label for="ideal">理想型（多选题可只选一个）</label>
+          <select id="ideal">
+            <option>是个人就行</option>
+            <option>吴彦祖（的替身演员）</option>
+            <option>刘亦菲（的粉丝后援会成员）</option>
+            <option>会呼吸的</option>
+            <option>会做饭的（泡面也算）</option>
+            <option>支付宝余额比我多的</option>
+            <option>我这样的</option>
+            <option>性别不限，物种不限</option>
+          </select>
+        </div>
+        <p class="muted">* 本人承诺所填信息真实有效。如有虚假，认证结果将由您自己承受。</p>
+        <div class="text-center mt-2">
+          <button type="submit" class="btn btn--official btn--big">提交档案 →</button>
+        </div>
+      </form>
+      <div id="stampWrap" class="text-center mt-2"></div>
+    </div>
+    <div class="footer-note">全国单身人才认证中心 · 建档环节（1/9）</div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('regForm');
+      var stampWrap = document.getElementById('stampWrap');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('name').value.trim();
+        if (!name) { SFX.play('buzzer'); return; }
+        Store.seedId();
+        Store.set({
+          name: name,
+          gender: document.getElementById('gender').value,
+          years: document.getElementById('years').value,
+          ideal: document.getElementById('ideal').value
+        });
+        SFX.play('stamp');
+        var s = document.createElement('div');
+        s.className = 'stamp bounce-in';
+        s.style.fontSize = '24px';
+        s.textContent = '档案已入档';
+        stampWrap.innerHTML = '';
+        stampWrap.appendChild(s);
+        setTimeout(function () { location.href = 'exam.html'; }, 900);
+      });
+    })();
+  </script>
+</body>
+</html>

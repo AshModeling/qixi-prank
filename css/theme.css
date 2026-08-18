@@ -1,0 +1,337 @@
+/* ============================================================
+   单身人才认证中心 · 双面主题
+   门面 = 官方正经(藏青/正红/宋体) → 越往后越土味沙雕(荧光撞色/跑马灯)
+   ============================================================ */
+
+:root {
+  /* —— 官方配色 —— */
+  --navy: #16305a;
+  --navy-2: #0d2242;
+  --red: #c8102e;
+  --red-deep: #a30d24;
+  --gold: #c9a227;
+  --cream: #f6f1e5;
+  --paper: #fbf8ef;
+  --ink: #1c1c1c;
+
+  /* —— 土味配色 —— */
+  --tu-red: #ff2020;
+  --tu-purple: #b000ff;
+  --tu-green: #39ff14;
+  --tu-gold: #ffd700;
+  --tu-pink: #ff2dcc;
+  --tu-cyan: #00e5ff;
+  --tu-orange: #ff7a00;
+
+  /* —— 字体 —— */
+  --f-serif: "SimSun", "STSong", "宋体", serif;
+  --f-hei: "SimHei", "STHeiti", "黑体", "Microsoft YaHei", sans-serif;
+  --f-kai: "KaiTi", "STKaiti", "楷体", serif;
+
+  --shadow: 0 2px 12px rgba(0, 0, 0, .25);
+  --shadow-lg: 0 6px 24px rgba(0, 0, 0, .35);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { min-height: 100%; }
+
+body {
+  font-family: var(--f-hei);
+  color: var(--ink);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+img { max-width: 100%; display: block; }
+
+/* ============ 分层背景 ============ */
+.bg-official {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 50% -10%, rgba(201, 162, 39, .12), transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(45deg, rgba(22, 48, 90, .02) 0 2px, transparent 2px 8px);
+  min-height: 100vh;
+}
+
+.bg-tuwei {
+  background-color: #2a0033;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 32, 32, .35), transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(176, 0, 255, .35), transparent 42%),
+    radial-gradient(circle at 50% 80%, rgba(0, 229, 255, .28), transparent 45%),
+    repeating-linear-gradient(0deg, rgba(255, 215, 0, .12) 0 3px, transparent 3px 14px),
+    repeating-linear-gradient(90deg, rgba(255, 45, 204, .10) 0 3px, transparent 3px 16px);
+  min-height: 100vh;
+  animation: hue-drift 18s linear infinite;
+}
+
+@keyframes hue-drift {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+/* ============ 布局 ============ */
+.wrap { max-width: 880px; margin: 0 auto; padding: 18px 16px 60px; }
+
+.center-col {
+  max-width: 620px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ============ 顶部进度条（贯穿主线） ============ */
+.progress-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(13, 34, 66, .96);
+  color: #fff;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow);
+}
+.progress-bar .tag {
+  font-size: 13px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  color: #ffd700;
+}
+.progress-track {
+  flex: 1;
+  height: 9px;
+  background: rgba(255, 255, 255, .18);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffd700, #ff7a00);
+  transition: width .5s cubic-bezier(.2, .8, .2, 1);
+}
+.progress-bar .pct { font-size: 12px; color: #ffe9a8; font-variant-numeric: tabular-nums; }
+
+/* ============ 红头 banner（官方门面） ============ */
+.red-banner {
+  background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
+  color: #fff;
+  text-align: center;
+  padding: 22px 16px 18px;
+  border-bottom: 4px solid var(--gold);
+  position: relative;
+  box-shadow: var(--shadow);
+}
+.red-banner h1 {
+  font-family: var(--f-serif);
+  font-size: 34px;
+  letter-spacing: 4px;
+  font-weight: 700;
+}
+.red-banner .sub {
+  margin-top: 6px;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: #ffe9d6;
+}
+
+/* ============ 国徽（SVG 金） ============ */
+.emblem { display: inline-flex; align-items: center; gap: 14px; }
+.emblem svg { width: 52px; height: 52px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+
+/* ============ 卡片 ============ */
+.card {
+  background: #fff;
+  border: 1px solid #e4d9bd;
+  border-radius: 10px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.card--official { border-top: 4px solid var(--red); }
+.card h2 { font-family: var(--f-serif); font-size: 22px; color: var(--navy); margin-bottom: 12px; }
+
+/* ============ 公告栏 ============ */
+.notice-bar {
+  background: #fff8e1;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+.notice-bar .icon {
+  color: var(--red);
+  font-weight: 700;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+/* ============ 按钮 ============ */
+.btn {
+  display: inline-block;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 28px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.btn:active { transform: scale(.96); }
+.btn--official {
+  background: linear-gradient(180deg, var(--red), var(--red-deep));
+  color: #fff;
+  box-shadow: 0 4px 0 #7a0919;
+}
+.btn--official:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #7a0919; }
+.btn--tuwei {
+  background: linear-gradient(90deg, #ff2020, #ff7a00, #ffd700, #39ff14, #00e5ff, #b000ff, #ff2020);
+  background-size: 600% 100%;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+  border: 3px solid #fff;
+  animation: rainbow-slide 4s linear infinite;
+  box-shadow: 0 0 18px rgba(255, 45, 204, .7);
+}
+.btn--gold {
+  background: linear-gradient(180deg, #ffe27a, #d4a017);
+  color: #5c3d00;
+  border: 2px solid #a97800;
+}
+.btn--big { padding: 18px 44px; font-size: 22px; }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+@keyframes rainbow-slide { to { background-position: 600% 0; } }
+
+/* ============ 跑马灯 ============ */
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+.marquee > span { display: inline-block; padding-left: 100%; animation: marquee 14s linear infinite; }
+@keyframes marquee { to { transform: translateX(-100%); } }
+
+/* ============ 闪字 ============ */
+.blink { animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ============ 彩虹渐变字 ============ */
+.rainbow-text {
+  background: linear-gradient(90deg, #ff2020, #ff7a00, #ffd700, #39ff14, #00e5ff, #b000ff, #ff2020);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow-slide 3s linear infinite;
+}
+
+/* ============ 土豪金花边 ============ */
+.gold-border {
+  border: 6px solid transparent;
+  border-image: repeating-linear-gradient(45deg, #ffd700 0 12px, #b8860b 12px 24px) 6;
+  padding: 14px;
+}
+
+/* ============ 红章 ============ */
+.stamp {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 3px solid var(--red);
+  color: var(--red);
+  font-family: var(--f-serif);
+  font-weight: 700;
+  letter-spacing: 2px;
+  transform: rotate(-8deg);
+  border-radius: 4px;
+  background: rgba(200, 16, 46, .05);
+}
+
+/* ============ 抖动 / 弹跳 ============ */
+.shake { animation: shake .4s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+.bounce-in { animation: bounce-in .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes bounce-in { 0% { transform: scale(.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* ============ 涟漪（点击反馈） ============ */
+.ripple {
+  position: fixed;
+  z-index: 9999;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 215, 0, .9);
+  pointer-events: none;
+  animation: ripple .5s ease-out forwards;
+}
+@keyframes ripple {
+  to { transform: scale(5); opacity: 0; }
+}
+
+/* ============ 表单 ============ */
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--navy); }
+.field input, .field select {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 2px solid #d8cbb0;
+  border-radius: 8px;
+  font-family: var(--f-hei);
+  background: #fff;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--red); }
+
+/* ============ 辅助 ============ */
+.text-center { text-align: center; }
+.mt-1 { margin-top: 10px; }
+.mt-2 { margin-top: 20px; }
+.muted { color: #7a7a7a; font-size: 13px; }
+.hidden { display: none !important; }
+
+.footer-note {
+  text-align: center;
+  font-size: 12px;
+  color: #999;
+  margin-top: 30px;
+  letter-spacing: 1px;
+}
+
+/* ============ 响应式 ============ */
+@media (max-width: 600px) {
+  .red-banner h1 { font-size: 26px; }
+  .wrap { padding: 12px 10px 40px; }
+  .btn { padding: 12px 22px; font-size: 16px; }
+}
+
+/* ============ 无障碍 ============ */
+.btn:focus-visible, a:focus-visible {
+  outline: 3px solid #ffd700;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

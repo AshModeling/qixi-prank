@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>笔试 · 恋爱学测验 — 全国单身人才认证中心</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    .q { margin-bottom: 20px; }
+    .q .qt { font-weight: 700; font-size: 16px; color: var(--navy); margin-bottom: 8px; }
+    .q .opt {
+      display: block; width: 100%; text-align: left;
+      background: #fbf8ef; border: 2px solid #e4d9bd; border-radius: 8px;
+      padding: 11px 14px; margin-bottom: 8px; font-size: 15px; color: #333;
+      transition: all .12s ease;
+    }
+    .q .opt:hover { border-color: var(--gold); background: #fffbe8; }
+    .q .opt.sel { border-color: var(--red); background: #fdeaea; }
+    .score-big { font-size: 52px; font-weight: 700; color: var(--red); font-family: var(--f-serif); }
+  </style>
+</head>
+<body class="bg-official">
+  <div class="progress-bar">
+    <span class="tag">第 3 / 9 关</span>
+    <div class="progress-track"><div class="progress-fill" style="width:33%"></div></div>
+    <span class="pct">33%</span>
+  </div>
+
+  <div style="background:#0d2242;color:#c9d6ea;font-size:12px;padding:4px 14px;text-align:right;">
+    欢迎访问全国单身人才认证中心官网（试运行） · <a href="index.html" style="color:#ffd700;">首页</a> | <a href="#" style="color:#c9d6ea;">认证指南</a>
+  </div>
+  <header class="red-banner" style="padding:16px;">
+    <h1 style="font-size:26px;">脱单资格笔试 · 恋爱学</h1>
+    <div class="sub">本卷共 10 题，满分 40 分，请独立作答、诚信考试</div>
+  </header>
+
+  <div class="wrap">
+    <div class="card" id="intro">
+      <h2>考生须知</h2>
+      <p>1. 本测验考察您的恋爱学与求生欲水平，成绩将计入认证总分。</p>
+      <p>2. 每题只有一个正确选项，请独立作答。</p>
+      <p>3. 请保持安静，不要交头接耳，也不要参考外部资料。</p>
+      <div class="text-center mt-2">
+        <button class="btn btn--official" id="startBtn">开始答题 →</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="quiz">
+      <div id="questions"></div>
+      <div class="text-center mt-2">
+        <button class="btn btn--official btn--big" id="submitBtn">交卷 →</button>
+      </div>
+    </div>
+
+    <div class="card hidden text-center" id="result">
+      <h2>考试结束</h2>
+      <div class="score-big" id="scoreNum">0</div>
+      <div class="muted">分（满分 40）</div>
+      <p id="verdict" style="font-size:18px;color:var(--navy);margin-top:12px;font-family:var(--f-serif);"></p>
+      <div id="stampWrap" class="mt-2"></div>
+    </div>
+
+    <div class="footer-note">全国单身人才认证中心 · 笔试环节（2/9）</div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      var QS = [
+        { q: '1. 对象深夜发来「睡了没」，最佳回复是？',
+          opts: [
+            { t: '睡了', s: 0 },
+            { t: '正准备睡，怎么了？', s: 2 },
+            { t: '还没，在等你消息（其实是刚打完游戏）', s: 4 },
+            { t: '大半夜的你不睡觉吗', s: 0 }
+          ] },
+        { q: '2. 约会时对方说「随便吃什么」，你该？',
+          opts: [
+            { t: '那吃黄焖鸡', s: 0 },
+            { t: '提三个选项让对方选', s: 2 },
+            { t: '立刻说出对方最爱的那家，并已订好位', s: 4 },
+            { t: '反问「你到底想吃什么」', s: 0 }
+          ] },
+        { q: '3. 对方问「刚才路过那个小姐姐好看吗？」',
+          opts: [
+            { t: '没注意', s: 1 },
+            { t: '好看', s: 0 },
+            { t: '我刚才眼里只有你，没看见别人', s: 4 },
+            { t: '哪个？指给我看', s: 0 }
+          ] },
+        { q: '4. 答不上来「纪念日是哪天」，应该？',
+          opts: [
+            { t: '说实话忘了', s: 0 },
+            { t: '装死', s: 0 },
+            { t: '掏手机备忘录：「我怎么会忘，是今天下午对吧」', s: 4 },
+            { t: '反问「我们有过纪念日吗」', s: 0 }
+          ] },
+        { q: '5. 对方生气说「我没事」，真实意思是？',
+          opts: [
+            { t: '没事', s: 0 },
+            { t: '有事，但需要你哄', s: 4 },
+            { t: '快道歉', s: 3 },
+            { t: '想一个人静静', s: 1 }
+          ] },
+        { q: '6. 微信收到「在吗？」，最浪漫的回复？',
+          opts: [
+            { t: '不在', s: 0 },
+            { t: '在', s: 1 },
+            { t: '在，而且满脑子都是你', s: 4 },
+            { t: '有屁快放', s: 0 }
+          ] },
+        { q: '7. 约会看电影，选什么片最安全？',
+          opts: [
+            { t: '恐怖片（想趁机拉手）', s: 2 },
+            { t: '爱情喜剧', s: 4 },
+            { t: '随便，听你的', s: 1 },
+            { t: '纪录片《母猪产后护理》', s: 0 }
+          ] },
+        { q: '8. 对方说「我好累」，正确回应？',
+          opts: [
+            { t: '我也累', s: 0 },
+            { t: '多喝热水', s: 0 },
+            { t: '累就早点休息，我给你点了外卖', s: 4 },
+            { t: '谁不累啊', s: 0 }
+          ] },
+        { q: '9. 第一次见家长，对方爸爸问「月薪多少？」',
+          opts: [
+            { t: '够花', s: 1 },
+            { t: '现在不高，但正在努力', s: 3 },
+            { t: '叔叔，谈钱伤感情', s: 0 },
+            { t: '月薪 3 万，不过都是给对象花的', s: 4 }
+          ] },
+        { q: '10. 七夕节，最有诚意的安排是？',
+          opts: [
+            { t: '发 520 红包', s: 2 },
+            { t: '请吃大餐', s: 2 },
+            { t: '转账 1314 + 送花 + 「你是我唯一的七夕」', s: 4 },
+            { t: '加班', s: 0 }
+          ] }
+      ];
+
+      var answers = {};
+      var qBox = document.getElementById('questions');
+
+      function render() {
+        var html = '';
+        QS.forEach(function (item, qi) {
+          html += '<div class="q"><div class="qt">' + item.q + '</div>';
+          item.opts.forEach(function (o, oi) {
+            var sel = answers[qi] === oi ? ' sel' : '';
+            html += '<button class="opt' + sel + '" data-q="' + qi + '" data-o="' + oi + '">' +
+              String.fromCharCode(65 + oi) + '. ' + o.t + '</button>';
+          });
+          html += '</div>';
+        });
+        qBox.innerHTML = html;
+      }
+
+      qBox.addEventListener('click', function (e) {
+        var btn = e.target.closest('.opt');
+        if (!btn) return;
+        var qi = parseInt(btn.getAttribute('data-q'), 10);
+        var oi = parseInt(btn.getAttribute('data-o'), 10);
+        answers[qi] = oi;
+        SFX.play('ding');
+        render();
+      });
+
+      document.getElementById('startBtn').addEventListener('click', function () {
+        SFX.play('pop');
+        document.getElementById('intro').classList.add('hidden');
+        document.getElementById('quiz').classList.remove('hidden');
+        render();
+      });
+
+      document.getElementById('submitBtn').addEventListener('click', function () {
+        if (Object.keys(answers).length < QS.length) {
+          SFX.play('buzzer');
+          document.getElementById('quiz').classList.add('shake');
+          setTimeout(function(){ document.getElementById('quiz').classList.remove('shake'); }, 450);
+          return;
+        }
+        var raw = 0;
+        QS.forEach(function (item, qi) { raw += item.opts[answers[qi]].s; });
+        Store.set({ examScore: raw });
+
+        var verdict;
+        if (raw <= 8) verdict = '恋爱学学位：幼儿园肄业。建议回炉重造，从「多喝热水」开始改起。';
+        else if (raw <= 16) verdict = '恋爱学学位：小学毕业。段位：钢铁直男，纯度高得能炼钢。';
+        else if (raw <= 24) verdict = '恋爱学学位：初中水平。偶尔会说人话，但不多。';
+        else if (raw <= 32) verdict = '恋爱学学位：本科。可惜本科也单身，纯属太优秀。';
+        else verdict = '恋爱学学位：博士。满级求生欲，难怪还单着——过于优秀。';
+
+        document.getElementById('quiz').classList.add('hidden');
+        document.getElementById('result').classList.remove('hidden');
+        document.getElementById('scoreNum').textContent = raw;
+        document.getElementById('verdict').textContent = verdict;
+        SFX.play('stamp');
+        var sw = document.getElementById('stampWrap');
+        var s = document.createElement('div');
+        s.className = 'stamp bounce-in';
+        s.style.fontSize = '24px';
+        s.textContent = '卷面已批改';
+        sw.innerHTML = '';
+        sw.appendChild(s);
+        setTimeout(function () { location.href = 'interview.html'; }, 1600);
+      });
+    })();
+  </script>
+</body>
+</html>

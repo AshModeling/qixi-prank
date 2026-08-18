@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>审核公示 · 终审 — 全国单身人才认证中心</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    .verdict {
+      background: #fff; border: 3px solid var(--red); border-radius: 12px;
+      padding: 26px 20px; box-shadow: var(--shadow-lg);
+    }
+    .rank-big {
+      font-family: var(--f-serif); font-size: 30px; color: var(--red); font-weight: 700;
+      letter-spacing: 2px; margin: 14px 0 4px;
+    }
+    .score-row { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 14px; }
+    .score-cell { text-align: center; }
+    .score-cell .n { font-size: 26px; font-weight: 700; color: var(--navy); }
+    .score-cell .l { font-size: 12px; color: #999; }
+    .stamp-big { font-size: 34px; }
+  </style>
+</head>
+<body class="bg-official">
+  <div class="progress-bar">
+    <span class="tag">第 8 / 9 关</span>
+    <div class="progress-track"><div class="progress-fill" style="width:89%"></div></div>
+    <span class="pct">89%</span>
+  </div>
+
+  <header class="red-banner" style="padding:16px;">
+    <h1 style="font-size:26px;">认证结果 · 审核公示</h1>
+    <div class="sub">本结果经「全国单身人才认证中心」终审委员会审核，具有权威效力</div>
+  </header>
+
+  <div class="wrap">
+    <div class="card text-center" id="startCard">
+      <h2>终审</h2>
+      <p style="color:#333;">您的认证档案已提交终审委员会，请点击查看结果。</p>
+      <button class="btn btn--official btn--big mt-1" id="startBtn">查看审核结果 →</button>
+    </div>
+
+    <div class="verdict hidden text-center" id="resultCard">
+      <div class="muted">全国单身人才认证中心 · 终审意见</div>
+      <h2 style="font-family:var(--f-serif);font-size:24px;color:var(--navy);margin-top:8px;">关于<span id="rName" style="color:var(--red);">某某</span>脱单资格申请的审核结论</h2>
+
+      <div class="score-row">
+        <div class="score-cell"><div class="n" id="rExam">0</div><div class="l">笔试</div></div>
+        <div class="score-cell"><div class="n" id="rInterview">0</div><div class="l">面试</div></div>
+        <div class="score-cell"><div class="n" id="rGauntlet">0</div><div class="l">加试</div></div>
+        <div class="score-cell"><div class="n" id="rTotal" style="color:var(--red);">0</div><div class="l">总分</div></div>
+      </div>
+
+      <div style="margin-top:16px;font-size:16px;color:#333;" id="rReject">
+        经审核：您的<strong>脱单申请已被驳回</strong>。<br>
+        驳回原因：<span style="color:var(--red);font-weight:700;">条件过于优秀，系统配不上您。</span>
+      </div>
+
+      <div class="rank-big" id="rRank">国家一级单身保护动物</div>
+      <div class="muted" id="rGrade">享受国家狗粮补贴</div>
+
+      <div class="mt-2">
+        <span class="stamp stamp-big" id="rStamp">审核通过</span>
+      </div>
+      <div class="text-center mt-2"><button class="btn btn--official btn--big mt-2" id="nextBtn">领取证书 →</button></div>
+    </div>
+
+    <div class="footer-note">全国单身人才认证中心 · 公示环节（7/9）</div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      var d = Store.get();
+      var exam = d.examScore || 0, iv = d.interviewScore || 0, ga = d.gauntletScore || 0;
+      var total = Store.totalScore(d);
+      var rank = Store.rankOf(total);
+
+      document.getElementById('startBtn').addEventListener('click', function () {
+        SFX.play('stamp');
+        document.getElementById('startCard').classList.add('hidden');
+        var r = document.getElementById('resultCard');
+        r.classList.remove('hidden');
+        r.classList.add('bounce-in');
+
+        document.getElementById('rName').textContent = d.name || '某某';
+        document.getElementById('rExam').textContent = exam;
+        document.getElementById('rInterview').textContent = iv;
+        document.getElementById('rGauntlet').textContent = ga;
+        document.getElementById('rTotal').textContent = total;
+        document.getElementById('rRank').textContent = rank.title;
+        document.getElementById('rGrade').textContent = rank.grade;
+        setTimeout(function () { SFX.play('fanfare'); }, 500);
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', function () {
+        SFX.play('pop');
+        location.href = 'certificate.html';
+      });
+    })();
+  </script>
+</body>
+</html>

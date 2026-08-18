@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>加试 · 心理体能 — 全国单身人才认证中心</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <style>
+    .step-ind { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+    .step-ind span { padding: 4px 12px; border-radius: 99px; background: rgba(0,0,0,.4); color: #fff; font-size: 13px; }
+    .step-ind span.on { background: var(--tu-gold); color: #5c3d00; font-weight: 700; }
+
+    #dodgeArea { position: relative; height: 280px; border: 3px dashed var(--tu-gold); border-radius: 12px; overflow: hidden; background: rgba(0,0,0,.25); }
+    #dodgeBtn { position: absolute; left: 40%; top: 40%; transition: left .18s ease, top .18s ease; }
+    .taunt { min-height: 28px; color: var(--tu-gold); font-weight: 700; text-align: center; margin-top: 8px; }
+
+    #hitArea {
+      height: 300px; border: 3px dashed var(--tu-pink); border-radius: 12px;
+      position: relative; overflow: hidden; background: rgba(0,0,0,.25);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 22px; font-weight: 700; cursor: pointer; user-select: none;
+    }
+    .emoji-fall { position: absolute; font-size: 30px; pointer-events: none; animation: fallUp 1.1s ease-out forwards; }
+    @keyframes fallUp { 0% { transform: translateY(0) scale(.5); opacity: 1; } 100% { transform: translateY(-140px) scale(1.3); opacity: 0; } }
+
+    canvas { display: block; margin: 0 auto; }
+  </style>
+</head>
+<body class="bg-tuwei">
+  <div class="progress-bar">
+    <span class="tag">第 7 / 9 关</span>
+    <div class="progress-track"><div class="progress-fill" style="width:78%"></div></div>
+    <span class="pct">78%</span>
+  </div>
+
+  <div class="wrap">
+    <div class="text-center" style="color:#fff;padding:8px 0;">
+      <div class="rainbow-text" style="font-size:26px;font-weight:700;font-family:var(--f-serif);">心理 · 体能加试</div>
+    </div>
+
+    <div class="step-ind">
+      <span class="on" id="step1">① 手速</span><span id="step2">② 狗粮暴击</span><span id="step3">③ 桃花转盘</span>
+    </div>
+
+    <!-- 加试一：跑不掉的按钮 -->
+    <div class="card" id="game1">
+      <h2 class="rainbow-text">加试一 · 手速测试</h2>
+      <p style="color:#333;">点击「脱单」按钮即可加分。点不到？说明你单身是有原因的。</p>
+      <div id="dodgeArea" class="mt-1">
+        <button class="btn btn--tuwei" id="dodgeBtn">点我脱单</button>
+      </div>
+      <div class="taunt" id="taunt"></div>
+      <div class="text-center mt-1 hidden" id="g1done">
+        <p style="color:#333;">「好了好了，算你狠，这 10 分给你。」</p>
+        <button class="btn btn--gold mt-1" id="g1next">下一关 →</button>
+      </div>
+    </div>
+
+    <!-- 加试二：狗粮暴击 -->
+    <div class="card hidden" id="game2">
+      <h2 class="rainbow-text">加试二 · 狗粮暴击</h2>
+      <p style="color:#333;">疯狂点击下方区域撒狗粮，撒满 8 次即通过。</p>
+      <div id="hitArea" class="mt-1">点击撒狗粮 🐶</div>
+      <p class="text-center mt-1" style="color:#fff;font-size:16px;">已撒：<span id="combo" style="color:var(--tu-gold);font-weight:700;">0</span> / 8</p>
+      <div class="text-center hidden" id="g2done">
+        <button class="btn btn--gold mt-1" id="g2next">下一关 →</button>
+      </div>
+    </div>
+
+    <!-- 加试三：桃花转盘 -->
+    <div class="card hidden" id="game3">
+      <h2 class="rainbow-text">加试三 · 桃花大转盘</h2>
+      <canvas id="wheel" width="300" height="300"></canvas>
+      <div class="text-center mt-1"><button class="btn btn--tuwei" id="spinBtn">转一转 →</button></div>
+      <p class="text-center mt-2" id="spinResult" style="font-size:18px;color:#333;font-family:var(--f-serif);min-height:30px;"></p>
+      <div class="text-center hidden" id="g3done">
+        <button class="btn btn--gold mt-1" id="g3next">查看审核公示 →</button>
+      </div>
+    </div>
+
+    <div class="footer-note" style="color:#8a5a9a;">全国单身人才认证中心 · 加试环节（6/9）</div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      var name = Store.get().name || '某单身人士';
+
+      /* ===== 加试一：跑不掉的按钮 ===== */
+      var dodgeBtn = document.getElementById('dodgeBtn');
+      var dodgeArea = document.getElementById('dodgeArea');
+      var taunt = document.getElementById('taunt');
+      var TAUNTS = ['来呀～', '点不到吧～', '就这手速？', '单身是有原因的', '再快点！', '放弃吧少年'];
+      var dodges = 0;
+
+      function moveBtn() {
+        var aw = dodgeArea.clientWidth, ah = dodgeArea.clientHeight;
+        var bw = dodgeBtn.offsetWidth, bh = dodgeBtn.offsetHeight;
+        var x = Math.random() * Math.max(10, aw - bw - 16);
+        var y = Math.random() * Math.max(10, ah - bh - 16);
+        dodgeBtn.style.left = x + 'px';
+        dodgeBtn.style.top = y + 'px';
+      }
+      function dodge() {
+        dodges++;
+        moveBtn();
+        taunt.textContent = TAUNTS[Math.min(dodges - 1, TAUNTS.length - 1)];
+        SFX.play('squeak');
+        if (dodges >= 6) {
+          dodgeBtn.classList.add('hidden');
+          document.getElementById('g1done').classList.remove('hidden');
+          taunt.textContent = '';
+          SFX.play('boing');
+        }
+      }
+      dodgeBtn.addEventListener('mouseover', dodge);
+      dodgeBtn.addEventListener('touchstart', function (e) { e.preventDefault(); dodge(); }, { passive: false });
+      document.getElementById('g1next').addEventListener('click', function () {
+        SFX.play('pop');
+        document.getElementById('game1').classList.add('hidden');
+        document.getElementById('game2').classList.remove('hidden');
+        document.getElementById('step1').classList.remove('on');
+        document.getElementById('step2').classList.add('on');
+      });
+
+      /* ===== 加试二：狗粮暴击 ===== */
+      var hitArea = document.getElementById('hitArea');
+      var comboEl = document.getElementById('combo');
+      var EMOJIS = ['💘', '🐶', '🦴', '🌹', '💔'];
+      var hits = 0;
+      hitArea.addEventListener('pointerdown', function (e) {
+        var rect = hitArea.getBoundingClientRect();
+        var x = e.clientX - rect.left, y = e.clientY - rect.top;
+        for (var i = 0; i < 4; i++) {
+          var s = document.createElement('span');
+          s.className = 'emoji-fall';
+          s.textContent = Theme.pick(EMOJIS);
+          s.style.left = (x + (Math.random() * 40 - 20)) + 'px';
+          s.style.top = (y + (Math.random() * 30 - 15)) + 'px';
+          hitArea.appendChild(s);
+          (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1100); })(s);
+        }
+        hits++;
+        comboEl.textContent = hits;
+        SFX.play('pop');
+        if (hits >= 8) {
+          document.getElementById('g2done').classList.remove('hidden');
+          SFX.play('ding');
+        }
+      });
+      document.getElementById('g2next').addEventListener('click', function () {
+        SFX.play('pop');
+        document.getElementById('game2').classList.add('hidden');
+        document.getElementById('game3').classList.remove('hidden');
+        document.getElementById('step2').classList.remove('on');
+        document.getElementById('step3').classList.add('on');
+        drawWheel(0);
+      });
+
+      /* ===== 加试三：桃花转盘 ===== */
+      var SEG = ['继续单身', '注孤生', '吃狗粮', '月老休假', '遇到渣男', '桃花-∞', '单身贵族', '缘分欠费'];
+      var COLORS = ['#ff2020', '#ff7a00', '#ffd700', '#39ff14', '#00e5ff', '#b000ff', '#ff2dcc', '#8a5a2b'];
+      var canvas = document.getElementById('wheel');
+      var ctx = canvas.getContext('2d');
+      var angle = 0;
+
+      function drawWheel(rot) {
+        var n = SEG.length, step = (Math.PI * 2) / n;
+        var r = 140, cx = 150, cy = 150;
+        ctx.clearRect(0, 0, 300, 300);
+        for (var i = 0; i < n; i++) {
+          var a0 = i * step + rot, a1 = (i + 1) * step + rot;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = COLORS[i];
+          ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(a0 + step / 2);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 14px "Microsoft YaHei", sans-serif';
+          ctx.fillText(SEG[i], r * 0.62, 0);
+          ctx.restore();
+        }
+        ctx.beginPath(); ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd700'; ctx.fill();
+        // 指针
+        ctx.beginPath(); ctx.moveTo(cx, 16); ctx.lineTo(cx - 12, 0); ctx.lineTo(cx + 12, 0); ctx.closePath();
+        ctx.fillStyle = '#fff'; ctx.fill();
+      }
+
+      var spinning = false;
+      document.getElementById('spinBtn').addEventListener('click', function () {
+        if (spinning) return;
+        spinning = true;
+        this.disabled = true;
+        SFX.play('ding');
+        var step = Math.PI * 2 / SEG.length;
+        var targetIdx = Math.floor(Math.random() * SEG.length);
+        var start = angle;
+        var fullSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+        var startMod = ((start % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        // 指针在顶部（canvas 角 -π/2），让目标段中心对准指针
+        var desired = (-Math.PI / 2) - (targetIdx * step + step / 2);
+        desired = ((desired % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        var delta = desired - startMod;
+        if (delta < 0) delta += Math.PI * 2;
+        var target = start + fullSpins + delta;
+        var startTime = Date.now(), dur = 3000;
+        (function anim() {
+          var t = Math.min(1, (Date.now() - startTime) / dur);
+          var ease = 1 - Math.pow(1 - t, 3);
+          angle = start + (target - start) * ease;
+          drawWheel(angle);
+          if (t < 1) requestAnimationFrame(anim);
+          else {
+            var res = SEG[targetIdx];
+            document.getElementById('spinResult').textContent = '恭喜 ' + name + ' 抽中：「' + res + '」';
+            document.getElementById('g3done').classList.remove('hidden');
+            SFX.play('womp');
+          }
+        })();
+      });
+
+      document.getElementById('g3next').addEventListener('click', function () {
+        Store.set({ gauntletScore: 30 });
+        SFX.play('pop');
+        location.href = 'result.html';
+      });
+    })();
+  </script>
+</body>
+</html>
