@@ -15,15 +15,18 @@
     .taunt { min-height: 28px; color: var(--tu-gold); font-weight: 700; text-align: center; margin-top: 8px; }
     .count-hint { text-align: center; color: #fff; font-size: 15px; margin-top: 6px; }
 
-    #hitArea {
-      height: 300px; border: 3px dashed var(--tu-pink); border-radius: 12px;
-      position: relative; overflow: hidden; background: rgba(0,0,0,.25);
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; font-size: 22px; font-weight: 700; cursor: pointer; -webkit-user-select: none; user-select: none;
+    .mole-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      max-width: 330px; margin: 16px auto 0;
     }
-    .emoji-fall { position: absolute; font-size: 30px; pointer-events: none; animation: fallUp 1.1s ease-out forwards; }
-    @keyframes fallUp { 0% { transform: translateY(0) scale(.5); opacity: 1; } 100% { transform: translateY(-140px) scale(1.3); opacity: 0; } }
-    .timer { text-align: center; color: var(--tu-gold); font-size: 22px; font-weight: 700; margin-top: 8px; }
+    .hole {
+      height: 92px; border-radius: 12px; background: rgba(0,0,0,.38);
+      border: 2px solid var(--tu-green); display: flex; align-items: center; justify-content: center;
+      font-size: 46px; cursor: pointer; -webkit-user-select: none; user-select: none;
+      position: relative; overflow: hidden; transition: transform .07s ease;
+    }
+    .hole.hit { transform: scale(.9); }
+    .timer { text-align: center; color: var(--tu-gold); font-size: 22px; font-weight: 700; margin-top: 10px; }
 
     canvas { display: block; margin: 0 auto; }
   </style>
@@ -41,7 +44,7 @@
     </div>
 
     <div class="step-ind">
-      <span class="on" id="step1">① 手速</span><span id="step2">② 狗粮暴击</span><span id="step3">③ 桃花转盘</span>
+      <span class="on" id="step1">① 手速</span><span id="step2">② 抓桃花</span><span id="step3">③ 桃花转盘</span>
     </div>
 
     <!-- 加试一：跑不掉的按钮 -->
@@ -59,18 +62,18 @@
       </div>
     </div>
 
-    <!-- 加试二：狗粮暴击 -->
+    <!-- 加试二：打地鼠 · 抓桃花 -->
     <div class="card hidden" id="game2">
-      <h2 class="rainbow-text">加试二 · 狗粮暴击</h2>
-      <p style="color:#333;">12 秒内疯狂点击下方区域撒满 <b>15</b> 次狗粮。手速太慢 = 单身是注定的。</p>
-      <div id="hitArea" class="mt-1">点击撒狗粮 🐶</div>
-      <div class="timer" id="timer">剩余 12 秒</div>
-      <p class="text-center mt-1" style="color:#fff;font-size:16px;">已撒：<span id="combo" style="color:var(--tu-gold);font-weight:700;">0</span> / 15</p>
+      <h2 class="rainbow-text">加试二 · 抓桃花</h2>
+      <p style="color:#333;">桃花会随机冒出来，点中 🌹 <b>+1 分</b>；点中 🐶 <b>-1 分</b>。20 秒内抓到 <b>10</b> 朵桃花过关。</p>
+      <div class="mole-grid" id="moleGrid"></div>
+      <div class="timer" id="timer">剩余 20 秒</div>
+      <p class="text-center mt-1" style="color:#fff;font-size:16px;">已抓桃花：<span id="combo" style="color:var(--tu-gold);font-weight:700;">0</span> / 10</p>
       <div class="text-center hidden" id="g2done">
         <button class="btn btn--gold mt-1" id="g2next">下一关 →</button>
       </div>
       <div class="text-center mt-1 hidden" id="g2fail">
-        <p style="color:var(--tu-red);font-weight:700;">手速太慢，单身是注定的。再来一次！</p>
+        <p style="color:var(--tu-red);font-weight:700;">桃花都谢了，你一朵没抓到。再来一次！</p>
         <button class="btn btn--tuwei mt-1" id="g2retry">重来 →</button>
       </div>
     </div>
@@ -133,67 +136,95 @@
         document.getElementById('game2').classList.remove('hidden');
         document.getElementById('step1').classList.remove('on');
         document.getElementById('step2').classList.add('on');
-        startDogfood();
+        startMole();
       });
 
-      /* ===== 加试二：狗粮暴击（12 秒撒 15 次） ===== */
-      var hitArea = document.getElementById('hitArea');
+      /* ===== 加试二：打地鼠 · 抓桃花 ===== */
+      var moleGrid = document.getElementById('moleGrid');
       var comboEl = document.getElementById('combo');
       var timerEl = document.getElementById('timer');
-      var EMOJIS = ['💘', '🐶', '🦴', '🌹', '💔'];
-      var hits = 0, timeLeft = 12, timerId = null, dogfoodDone = false, started = false;
+      var score = 0, timeLeft = 20, spawnId = null, timerId = null, started = false, moleDone = false;
 
-      function startDogfood() {
+      function buildGrid() {
+        moleGrid.innerHTML = '';
+        for (var i = 0; i < 9; i++) {
+          var h = document.createElement('div');
+          h.className = 'hole';
+          h.setAttribute('data-i', i);
+          moleGrid.appendChild(h);
+        }
+      }
+      function startMole() {
         if (started) return;
         started = true;
-        hits = 0; timeLeft = 12; dogfoodDone = false;
+        score = 0; timeLeft = 20; moleDone = false;
         comboEl.textContent = '0';
-        timerEl.textContent = '剩余 12 秒';
+        timerEl.textContent = '剩余 20 秒';
         document.getElementById('g2fail').classList.add('hidden');
         document.getElementById('g2done').classList.add('hidden');
+        buildGrid();
         timerId = setInterval(function () {
           timeLeft--;
           timerEl.textContent = '剩余 ' + timeLeft + ' 秒';
-          if (timeLeft <= 0) failDogfood();
+          if (timeLeft <= 0) failMole();
         }, 1000);
+        spawnId = setInterval(spawnMole, 650);
       }
-      function failDogfood() {
+      function spawnMole() {
+        if (moleDone) return;
+        var holes = moleGrid.querySelectorAll('.hole');
+        var idx = Math.floor(Math.random() * 9);
+        var hole = holes[idx];
+        var good = Math.random() < 0.7;
+        hole.textContent = good ? '🌹' : '🐶';
+        hole.dataset.good = good ? '1' : '0';
+        setTimeout(function () {
+          if (hole.dataset.good !== undefined) { hole.textContent = ''; delete hole.dataset.good; }
+        }, 620);
+      }
+      function failMole() {
         clearInterval(timerId); timerId = null;
-        started = false;
-        dogfoodDone = true;
+        clearInterval(spawnId); spawnId = null;
+        started = false; moleDone = true;
         SFX.play('buzzer');
         document.getElementById('g2fail').classList.remove('hidden');
       }
-      document.getElementById('g2retry').addEventListener('click', function () {
-        SFX.play('pop');
-        startDogfood();
+
+      moleGrid.addEventListener('click', function (e) {
+        var hole = e.target.closest('.hole');
+        if (!hole || moleDone || !started) return;
+        if (hole.dataset.good === undefined) return;
+        var good = hole.dataset.good === '1';
+        hole.classList.add('hit');
+        setTimeout(function () { hole.classList.remove('hit'); }, 90);
+        if (good) {
+          score++;
+          SFX.play('ding');
+        } else {
+          score = Math.max(0, score - 1);
+          SFX.play('buzzer');
+          moleGrid.classList.add('shake');
+          setTimeout(function () { moleGrid.classList.remove('shake'); }, 400);
+        }
+        comboEl.textContent = score;
+        hole.textContent = '';
+        delete hole.dataset.good;
+        if (score >= 10) {
+          clearInterval(timerId); timerId = null;
+          clearInterval(spawnId); spawnId = null;
+          moleDone = true;
+          document.getElementById('g2done').classList.remove('hidden');
+          SFX.play('fanfare');
+        }
       });
 
-      hitArea.addEventListener('pointerdown', function (e) {
-        if (dogfoodDone || !started) return;
-        var rect = hitArea.getBoundingClientRect();
-        var x = e.clientX - rect.left, y = e.clientY - rect.top;
-        for (var i = 0; i < 4; i++) {
-          var s = document.createElement('span');
-          s.className = 'emoji-fall';
-          s.textContent = Theme.pick(EMOJIS);
-          s.style.left = (x + (Math.random() * 40 - 20)) + 'px';
-          s.style.top = (y + (Math.random() * 30 - 15)) + 'px';
-          hitArea.appendChild(s);
-          (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1100); })(s);
-        }
-        hits++;
-        comboEl.textContent = hits;
+      document.getElementById('g2retry').addEventListener('click', function () {
         SFX.play('pop');
-        if (hits >= 15) {
-          clearInterval(timerId); timerId = null;
-          dogfoodDone = true;
-          document.getElementById('g2done').classList.remove('hidden');
-          SFX.play('ding');
-        }
+        startMole();
       });
       document.getElementById('g2next').addEventListener('click', function () {
         SFX.play('pop');
+        clearInterval(timerId); clearInterval(spawnId);
         document.getElementById('game2').classList.add('hidden');
         document.getElementById('game3').classList.remove('hidden');
         document.getElementById('step2').classList.remove('on');
@@ -231,7 +262,6 @@
           ctx.fillText(SEG[i], r * 0.56, 0);
           ctx.restore();
         }
-        // 中心圆
         ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2);
         ctx.fillStyle = '#fff'; ctx.fill();
         ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 3; ctx.stroke();
@@ -239,9 +269,8 @@
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
         ctx.fillText('抽签', cx, cy);
-        // 顶部指针
         ctx.fillStyle = '#ff2020';
-        ctx.beginPath(); ctx.moveTo(cx, 4); ctx.lineTo(cx - 15, 30); ctx.lineTo(cx + 15, 30); ctx.closePath();
+        ctx.beginPath(); ctx.moveTo(cx, 30); ctx.lineTo(cx - 15, 4); ctx.lineTo(cx + 15, 4); ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
       }
@@ -257,7 +286,6 @@
         var start = angle;
         var fullSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
         var startMod = ((start % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        // 指针在顶部（canvas 角 -π/2），让目标段中心对准指针
         var desired = (-Math.PI / 2) - (targetIdx * step + step / 2);
         desired = ((desired % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
         var delta = desired - startMod;
